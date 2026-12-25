@@ -156,7 +156,8 @@ check("乱数は sort の比較の中で引かない（ブラウザで引く回�
 check("言い方：「絶対」と言い切らない", !/絶対に安全|絶対に来ない|必ず上陸/.test(gameOwn(html) + gen + readme));
 { const howto = (html.match(/<dialog id="howto"[\s\S]*?<\/dialog>/) || [""])[0], ab = (html.match(/function about\(\)[\s\S]*?\n}/) || [""])[0], dis = (t) => /には使わず/.test(t) && /弁護士/.test(t);
   check("言い方：遊び方・「このゲームについて」・README のどれにも、実際の事件の判断や法律相談には使わず、弁護士などに相談することがある", dis(howto) && dis(ab) && dis(readme), `遊び方 ${dis(howto)}・について ${dis(ab)}・README ${dis(readme)}`); }
-check("写し元（どの罪？・雪よみ）の言葉が残っていない（game-dev.md A 手順5）", !/刑法|窃盗|強盗|詐欺|恐喝|横領|傷害|暴行|脅迫|器物損壊|住居侵入|名誉毀損|罪名|tsumi|tsm-|TSM|雪|気象庁|予報用語|yuki|yuk-|YUK|jma\\.go\\.jp/.test(gameOwn(html).replace(/<!-- a11y:begin[\s\S]*?a11y:end -->/, "").replace(/<!-- store:begin[\s\S]*?store:end -->/, "") + gen + readme));
+check("写し元（どの罪？・雪よみ）の言葉が残っていない（game-dev.md A 手順5）", !/刑法|窃盗|強盗|詐欺|恐喝|横領|傷害|暴行|脅迫|器物損壊|住居侵入|名誉毀損|罪名|tsumi|tsm-|TSM|雪|気象庁|予報用語|yuki|yuk-|YUK|jma\\.go\\.jp|❄/.test(gameOwn(html).replace(/<!-- a11y:begin[\s\S]*?a11y:end -->/, "").replace(/<!-- store:begin[\s\S]*?store:end -->/, "") + gen + readme));
+check("条文の言葉（joken）の説明は問いごとに違う（1つの説明を全部の問いに出さない）", new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].map((i) => G.make(`joken|wy${i}`).why)).size >= 4);
 check("画面にお笑いの言葉を入れない（本物っぽく）", !/お笑い|ギャグ|ツッコミ|なんでやねん|（うそ）/.test(html + gen));
 check("引き継ぎ：transfer.js をゲームの script より前に、このゲームの記録のキー（記録・文字・復習）だけで読む・depth.js も前に読む", /<script src="transfer\.js" data-game="kainushi-kimari" data-keys="kkm-v1,kkm-fs,kkm-depth"><\/script>\s*<script src="depth\.js" data-game="kainushi-kimari" data-key="kkm-depth"><\/script>\s*<\/head>/.test(html) && html.indexOf('src="transfer.js"') < html.indexOf('src="data.js"') && /data-hk/.test(html) && existsSync(path.join(root, "transfer.js")));
 check("好きなだけ遊べる：チケット・回数の上限・🔒で開くモードを入れない（game-dev.md F1・F2）", !/🎫|チケット|すると開く|🔒/.test(gameOwn(html)) && !/\blife\b|ELIFE/.test(gameOwn(html)));
