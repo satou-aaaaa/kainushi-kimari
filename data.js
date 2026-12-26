@@ -32,6 +32,16 @@
     "条文に、拘禁刑や罰金が書かれています。守らないと罰則があります。",
   ];
   const GSRC = Object.fromEntries(GK.map((g) => [g, ["law"]]));
+  // 正解の理由（きまりの問題）：その問いの答えのきまりを、条文の番号つきで言う（2026-12-26 の遊びの見直しから。種類ごとの説明はまなび帳用に残す）
+  const ANSWHY = {
+    終生飼養: "最後まで飼い続けることは終生飼養です。所有者は、できる限り命を終えるまで飼うよう努めます（第7条第4項）。",
+    逸走防止: "逃げ出さないための手当ては逸走防止です。所有者や占有者は、必要な措置を講じるよう努めます（第7条第3項）。",
+    繁殖制限: "増えすぎを手術で防ぐのは繁殖制限です。犬や猫の所有者は、生殖を不能にする手術などを講じなければなりません（第37条）。",
+    マイクロチップ: "ICチップを入れるのはマイクロチップです。販売業者以外の所有者は装着するよう努め、入れたら30日を経過する日までに登録します（第39条の2・第39条の5）。",
+    遺棄: "置いてくる・捨てるのは遺棄です。1年以下の拘禁刑または100万円以下の罰金です（第44条第3項）。",
+    虐待: "えさや水をやめる・治療しない・不潔な所で飼うなどで弱らせるのは虐待です。1年以下の拘禁刑または100万円以下の罰金です（第44条第2項）。",
+    殺傷: "みだりに殺したり傷つけたりするのは殺傷です。5年以下の拘禁刑または500万円以下の罰金です（第44条第1項）。",
+  };
 
   // part:ri:begin（shared-workflows の template/parts/data/ri.js の写し。ここでは直さない。node scripts/sync-template.mjs で写す）
   const ri = (R, a, b) => a + Math.floor(R() * (b - a + 1));
@@ -184,7 +194,7 @@
     const [kind] = String(tag).split("|"), k = Object.prototype.hasOwnProperty.call(BY, kind) ? BY[kind] : null;
     if (!k) return null;
     const p = k.make(rng(seedOf(tag)), k.lv), grp = k.grp ? GK[GOF[TERMS.indexOf(p.ans)]] : null;
-    return { tag, kind, lv: k.lv, name: k.name, look: k.look, key: k.key, why: k.why, ...p, grp, gwhy: grp ? GWHY[GK.indexOf(grp)] : "", src: [...new Set([...k.src, ...(grp ? GSRC[grp] : [])])].map((s) => SRC[s]) };
+    return { tag, kind, lv: k.lv, name: k.name, look: k.look, key: k.key, why: k.why, ...p, ...(p.type === "act" ? { why: ANSWHY[p.ans] } : {}), grp, gwhy: grp ? GWHY[GK.indexOf(grp)] : "", src: [...new Set([...k.src, ...(grp ? GSRC[grp] : [])])].map((s) => SRC[s]) };
   }
   const keyOf = (P) => `${P.kind}:${P.q}:${P.opts.slice().sort().join("/")}`;
 
