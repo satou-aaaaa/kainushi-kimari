@@ -83,6 +83,8 @@ button.sub:disabled,button.main:disabled{opacity:.45;cursor:default}
 .sure-row{display:flex;justify-content:flex-end;padding:0 .9rem .4rem}
 .why{display:flex;flex-direction:column;gap:8px;margin-top:4px}
 div.why{display:grid;grid-template-columns:1fr 1fr}
+@media(max-width:560px){div.why{grid-template-columns:1fr}} /* 2段目の3つは1列：2列だと名前が「努めなければな／らない」と途中で切れ、3つ目が半分の幅で1つだけ残った（2026-12-26） */
+.why button,button.main{text-wrap:balance} /* 1字だけの行（「し）」「る？」）を作らない */
 .why button{all:unset;box-sizing:border-box;cursor:pointer;position:relative;min-height:56px;padding:8px 12px;border-radius:12px;border:2px solid var(--ai);background:var(--paper);font-weight:800;color:var(--ink)}
 .why button small{display:block;font-weight:400;font-size:.78rem;color:var(--ink2)}
 .why button.ng{border-style:dashed;border-color:var(--shu);opacity:.6;cursor:default}
@@ -1582,7 +1584,7 @@ const listOf = (mode, date) => (mode === "h" ? G.hardTags(date) : G.dailyTags(da
 const TIPS = [
   ["終生飼養", "動物の所有者は、できる限り、その動物が命を終えるまで適切に飼うよう努めます（第7条第4項）。"],
   ["逸走防止", "動物の所有者や占有者は、動物が逃げ出さないために必要な措置を講じるよう努めます（第7条第3項）。"],
-  ["繁殖制限", "犬や猫が みだりに繁殖して困るおそれがあるとき、所有者は生殖を不能にする手術などの措置を講じなければなりません（第37条）。"],
+  ["繁殖制限", "犬や猫がみだりに繁殖して困るおそれがあるとき、所有者は生殖を不能にする手術などの措置を講じなければなりません（第37条）。"],
   ["マイクロチップ", "犬猫等販売業者以外の所有者も、犬や猫にマイクロチップを装着するよう努めます。装着したら、30日を経過する日までに登録が必要です（第39条の2・第39条の5）。"],
   ["遺棄", "愛護動物を遺棄した人は、1年以下の拘禁刑または100万円以下の罰金です（第44条第3項）。"],
   ["虐待", "えさや水をやめて衰弱させるなどの虐待は、1年以下の拘禁刑または100万円以下の罰金です（第44条第2項）。"],

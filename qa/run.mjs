@@ -158,6 +158,7 @@ check("言い方：「絶対」と言い切らない", !/絶対に安全|絶対�
   check("言い方：遊び方・「このゲームについて」・README のどれにも、実際の事件の判断や法律相談には使わず、弁護士などに相談することがある", dis(howto) && dis(ab) && dis(readme), `遊び方 ${dis(howto)}・について ${dis(ab)}・README ${dis(readme)}`); }
 check("写し元（どの罪？・雪よみ）の言葉が残っていない（game-dev.md A 手順5）", !/刑法|窃盗|強盗|詐欺|恐喝|横領|傷害|暴行|脅迫|器物損壊|住居侵入|名誉毀損|罪名|tsumi|tsm-|TSM|雪|気象庁|予報用語|yuki|yuk-|YUK|jma\\.go\\.jp|❄/.test(gameOwn(html).replace(/<!-- a11y:begin[\s\S]*?a11y:end -->/, "").replace(/<!-- store:begin[\s\S]*?store:end -->/, "") + gen + readme));
 check("条文の言葉（joken）の説明は問いごとに違う（1つの説明を全部の問いに出さない）", new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].map((i) => G.make(`joken|wy${i}`).why)).size >= 4);
+check("正解の理由（きまりの問題）：その問いの答えのきまりの名前と、条文の番号（第〇条）を言う。きまりごとに説明がちがう（種類ごとの同じ説明を出さない。2026-12-26 遊んで見つけた）", G.KINDS.filter((k) => k.id in NAMEK).every((k) => { const w = new Map(); for (let i = 0; i < 300; i++) { const P = G.make(`${k.id}|wh${i}`); if (!P.why.includes(P.ans) || !/第\d+条/.test(P.why) || [...P.why].length > 100) return false; w.set(P.ans, P.why); } return [...w.values()].every((v, i, a) => a.indexOf(v) === i); }));
 check("画面にお笑いの言葉を入れない（本物っぽく）", !/お笑い|ギャグ|ツッコミ|なんでやねん|（うそ）/.test(html + gen));
 check("引き継ぎ：transfer.js をゲームの script より前に、このゲームの記録のキー（記録・文字・復習）だけで読む・depth.js も前に読む", /<script src="transfer\.js" data-game="kainushi-kimari" data-keys="kkm-v1,kkm-fs,kkm-depth"><\/script>\s*<script src="depth\.js" data-game="kainushi-kimari" data-key="kkm-depth"><\/script>\s*<\/head>/.test(html) && html.indexOf('src="transfer.js"') < html.indexOf('src="data.js"') && /data-hk/.test(html) && existsSync(path.join(root, "transfer.js")));
 check("好きなだけ遊べる：チケット・回数の上限・🔒で開くモードを入れない（game-dev.md F1・F2）", !/🎫|チケット|すると開く|🔒/.test(gameOwn(html)) && !/\blife\b|ELIFE/.test(gameOwn(html)));
@@ -570,6 +571,16 @@ try {
 
 // 深さの部品（shared-workflows template/qa/depth-check.mjs）
 { const e = await checkDepth(readFileSync(path.join(root, "depth.js"), "utf8")); check("depth.js（自信をかける・復習）の動き", e.length === 0, e.join(" / ")); }
+// スマホ幅で、2段目が1列・ホームのボタンに1〜2字だけの行が出ない（2026-12-26 遊んで見つけた：2段目が2列で「努めなければな／らない」と切れ、3つ目が半分の幅で孤立。「し）」「る？」の行）
+{ const q = await newPage(390); await closeHow(q);
+  const ratio = (sel) => q.$eval(sel, (el) => { const r = document.createRange(), tops = new Map(), tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); for (let n; (n = tw.nextNode());) { if (!n.textContent.trim()) continue; r.selectNodeContents(n); for (const rc of r.getClientRects()) { const t = Math.round(rc.top); tops.set(t, (tops.get(t) || 0) + rc.width); } } const ks = [...tops.keys()].sort((a, b) => a - b); return ks.length > 1 ? tops.get(ks[ks.length - 1]) / tops.get(ks[0]) : 1; });
+  const rh = await ratio("#go-h"), re = await ratio("#go-e");
+  check("ホームのボタン（上級・とことん）の終わりの行が、1行目の3割以上ある（「し）」「る？」だけの行を作らない）", rh >= 0.3 && re >= 0.3, `${rh.toFixed(2)} ${re.toFixed(2)}`);
+  await q.evaluate(() => { __nm.save((s) => { s.runs.p = { mode: "p", date: __nm.todayKey(), list: ["bachi|lay1"], res: [], cur: null, id: "lay" }; }); __nm.play("p"); });
+  await q.click(`.ch[data-j="${await ansIdx(q)}"]`); await q.waitForSelector(".why button");
+  const bx = await q.$$eval(".why button", (b) => b.map((x) => { const r = x.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.width), Math.round(r.height)]; }));
+  check("2段目の3つは1列で幅いっぱい（スマホ幅 390px）・押せる所は44px以上", bx.length === 3 && bx.every((x) => x[0] === bx[0][0] && x[1] >= 300 && x[2] >= 44), JSON.stringify(bx));
+  await q.close(); }
 // 2段目：数え方のとおり（3つのどれか）
 { const q = await newPage(); await closeHow(q);
   check("保存に失敗したら、保存できるまで帯（#savewarn）で知らせ続け、保存できたら消す", await q.evaluate(async () => { const orig = Storage.prototype.setItem; Storage.prototype.setItem = function () { throw new Error("full"); }; __nm.save(() => {}); __nm.save(() => {}); const one = document.querySelectorAll("#savewarn").length === 1 && document.getElementById("savewarn").textContent.includes("保存できませんでした"); await new Promise((r) => setTimeout(r, 1500)); const stay = !!document.getElementById("savewarn"); Storage.prototype.setItem = orig; __nm.save(() => {}); return one && stay && !document.getElementById("savewarn"); }));
